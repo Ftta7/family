@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سماء أبوزيد وعلوية</title>
+<meta name="claude:search" content="شجرة عائلة تفاعلية بالعربية على شكل سماء ليلية: كل شخص نجمة وكل فرع كوكبة بلون، وعائلتان يربطهما الزواج. Interactive Arabic family tree drawn as a night sky of constellations. Drag and zoom, search a name, tap a star to open a person's card, and pick two people to see how they are related.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;600&display=swap">
+<style>
+/* سماء بترولية، أفق مرجاني، أهرامات مروي في الأفق */
+:root{color-scheme:dark;--sky:#071c26;--ink:#f6f1ea;--dim:#b9ced0;--panel:#0d2d38;--line:#2c5560;--coral:#f0977f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.55 "Readex Pro",Tahoma,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene,#sky,#land{position:fixed;inset:0;width:100%;height:100%}
+#scene{background:linear-gradient(#071c26,#0c3440 55%,#1f5560 76%,#8f6468 91%,#e08d78)}
+#land{top:auto;bottom:0;height:19%;overflow:visible}
+#sky{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#sky:active{cursor:grabbing}
+#sky text{text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:#08222c;stroke-width:4px;stroke-linejoin:round}
+#sky .off{opacity:.2}
+#sky g{outline:none}
+#sky g:focus-visible .ring{stroke:var(--coral)}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.45}}
+header{position:fixed;top:0;right:0;left:0;padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font:700 34px/1.25 "Aref Ruqaa",serif;margin:0}
+header p{margin:0;font-size:13px;color:var(--dim)}
+nav{display:flex;gap:8px}
+nav button{font-size:14px;padding:0 14px}
+#naima{border-color:#ffb9cb;color:#ffd6e0}
+#sky .wed{fill:#ffe3a3}
+#sky .mum{fill:#ffc9d7}
+#find{position:relative;width:min(100%,320px)}
+#q{width:100%;height:46px;border-radius:23px;border:1px solid var(--line);background:var(--panel);padding:0 18px;font-size:16px}
+#q::placeholder{color:var(--dim)}
+#hits{position:absolute;top:52px;right:0;left:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:auto;max-height:46vh;z-index:3}
+#hits button{display:block;width:100%;border:0;border-radius:0;text-align:start;padding:8px 18px;background:none}
+#hits button:hover,#hits button:focus{background:#174552}
+#hits small{display:block;color:var(--dim);font-size:13px}
+#hits p{margin:0;padding:12px 18px}
+</style>
+<svg id="scene" aria-hidden="true"></svg>
+<svg id="land" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 130Q200 85 430 120T860 108T1200 125V200H0Z" fill="#5d5562"/>
+<path d="M455 128 498 48 541 128ZM548 126 580 68 612 126ZM630 124 688 28 746 124ZM752 124 780 74 808 124Z" fill="#3b4551"/>
+<path d="M498 48 541 128H512ZM580 68 612 126H590ZM688 28 746 124H706ZM780 74 808 124H789Z" fill="#a8706e"/>
+<path d="M0 158Q260 105 560 145T1200 135V200H0Z" fill="#1d3d49"/>
+<path d="M0 182Q380 140 700 172T1200 165V200H0Z" fill="#0a2631"/>
+</svg>
+<svg id="sky" aria-label="سماء العائلة"><g id="lines"></g><g id="stars"></g></svg>
+<header>
+<div><h1 id="title"></h1><p id="count"></p></div>
+<div id="find"><input id="q" type="search" autocomplete="off" placeholder="ابحث عن اسم" aria-label="ابحث عن اسم"><div id="hits" hidden></div></div>
+<nav><button id="naima">نعيمة، أمنا كلنا</button><button id="kids">أبناء أبوزيد وعلوية</button></nav>
+</header>
+
+<style>
+#bar{position:fixed;bottom:16px;right:16px;left:16px;display:flex;gap:8px;justify-content:center;pointer-events:none}
+#bar button{pointer-events:auto}
+#bar .z{width:44px;padding:0;font-size:22px}
+#kin{background:var(--coral);border-color:var(--coral);color:#2b1210;font-weight:600}
+#card{position:fixed;bottom:12px;right:12px;left:12px;max-width:440px;margin:auto;max-height:52vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:18px 20px 20px;z-index:2}
+#card h2{font:700 30px/1.3 "Aref Ruqaa",serif;margin:0;padding-inline-end:48px}
+#card p{margin:4px 0 0}
+#card .mum{font:700 24px/1.4 "Aref Ruqaa",serif;color:#ffc9d7;margin:0}
+.pair{display:flex;align-items:center;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+.pair button{flex:none;min-width:104px}
+.pair span{display:block;color:#ffe3a3;font-size:15px}
+#card h2+.pair{border:0;margin-top:8px}
+#card .n{color:var(--dim);font-size:15px}
+#card h3{font-size:14px;font-weight:400;color:var(--dim);margin:14px 0 6px}
+#card .x{position:absolute;top:14px;left:14px;width:44px;padding:0;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .go{background:var(--coral);border-color:var(--coral);color:#2b1210;font-weight:600}
+#card .big{font-size:20px;line-height:1.6;font-weight:600;margin-top:10px}
+.chips .s{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:22px;background:#123b47}
+.end{margin-top:18px}
+#card .q{margin-top:14px;padding:8px 14px;border-radius:14px;background:#3a2b33;color:#ffd9cd;font-size:15px}
+@media(min-width:900px){#card{right:24px;left:auto;bottom:24px;width:380px;max-height:70vh}}
+</style>
+<div id="bar"><button id="kin">صلة القرابة</button><button id="all">السماء كلها</button><button class="z" id="zin" aria-label="تكبير">+</button><button class="z" id="zout" aria-label="تصغير">−</button></div>
+<section id="card" hidden aria-live="polite"></section>
+
+<script>
+{
+/* ===== البيانات =====
+   كل سطر شخص، وكل مسافتين في البداية = جيل أدنى.
+   رمز | الاسم | ذ أو أ (ز = زوجة مرسومة كنجمة) | الأزواج، وبينهم + | رقم الزوج أو الزوجة التي منها هذا الابن (0 غير معروف) | نبذة | للتأكيد
+   @رمز يربط الزواج بشخص موجود في السماء */
+const DATA=`
+|محمد|ذ|التومة بنت حاج عثمان صغيرون+عائشة بنت أبو الريش||جد أبوزيد.
+  musa|موسى|ذ|بنت المنى البدري+بخيتة محمد الأمين الأبكم|1|والد أبوزيد.
+    abuzaid|أبوزيد|ذ|@alawiya|1|بزواجه من علوية التقت العائلتان.
+      |منى|أ|مختار محمدين+محمد الفاضل المكي
+        |حسام|ذ|فاطمة
+          |ساجدة|أ
+          |مازن|ذ
+          |آسر|ذ
+          |حاتم|ذ
+        |شيماء|أ|محمد عبدالقادر
+          |حسن|ذ
+          |يزن|ذ
+          |سدن|أ
+        |أبوزيد|ذ
+        |شيراز|أ|عمر
+          |مزن|أ
+        |أُبي|ذ||2
+      naima|نعيمة|أ|||كل أبناء وبنات إخوتها أبناؤها وبناتها.
+      |سوسن|أ|بابكر كرار بله
+        |إياد|ذ|هبة
+          |يسن|ذ
+          |يامن|ذ
+        |إسراء|أ|محمد إسماعيل
+          |سيف الدين|ذ
+          |السر|ذ
+      |آمنة بنت وهب|أ|عبدالفتاح عابدين
+        |محمد|ذ|عهد
+          |آن|أ
+        |لينة|أ
+      |رجاء|أ|عماد الدين عبدالرحيم
+        |المعتز بالله|ذ
+        |المنتصر بالله|ذ
+        |منار الإسلام|أ
+        |مرافئ الإيمان|أ
+        |منتهى الجنان|أ
+      |نائلة|أ|وهبة عبدالوهاب
+        |سارة|أ
+        |أحمد|ذ
+        |إبراهيم|ذ
+        |ريم|أ
+      |ياسر|ذ|عابدة سيدأحمد+سماح عبدالله||أعد شجرة أبوزيد في ديسمبر 2016.
+        |نون|أ||2
+        |آية|أ||2
+        |دعاء|أ||2
+        |عمار|ذ||2
+    |زين العابدين|ذ|محاسن محمد عثمان+هبة الزين|0
+      |بشر|ذ||1
+      |مأمون|ذ||2
+      |مصطفى|ذ||2
+      |شمس|أ||2
+      |محمد|ذ||2
+    mutasim|معتصم|ذ|زوجة أولى (الاسم غير مكتوب)+@batoul|0
+      |مجتبى|ذ||1
+      |موسى|ذ||2
+      |أسامة|ذ||2
+      |حيدر|ذ||2
+      |نزار|ذ||2
+      |خالدة|أ||2
+      |وفاء|أ||2
+      |سارة|أ||2
+    |محمد|ذ|خادم الله حجازي|0
+      |سوسن|أ
+      |سحر|أ
+      |الفاتح|ذ
+      |عمر|ذ
+    |مأمون|ذ|عزيزة ميرغني|0
+      |حباب|أ
+      |رشا|أ
+      |سارة|أ
+    |عمر|ذ||0
+    |عثمان|ذ||0
+  |آمنة|أ|خليفة+الصديق|1
+    |بنت المنى|أ||1
+    |عوض|ذ||1
+    |زينب|أ||2
+  |أحمد|ذ|نفيسة|1
+    |مصطفى|ذ
+    |زهراء|أ
+    |أم سلمة|أ
+    |عائشة|أ
+    |عثمان|ذ
+    |حاكم|ذ
+    batoul|بتول|أ|@mutasim
+  |حامد|ذ|بنت الصديق|2
+    |حسن|ذ
+    |السر|ذ
+    |الجيلي|ذ
+    |الشفة|أ
+    |آسيا|أ
+  |سيدة|أ|محمدين أحمد|2
+  |إبراهيم|ذ||2
+|حاج نعيم|ذ|||جد مبارك، ومبارك هو والد علوية.
+  |محمد علي|ذ|فايزة
+    |بنت المنى|أ
+  |أهونة|أ
+    |أمهاني|أ
+    |بتول|أ
+  nasr|نصرالدين|ذ|@sara+العازة||جد علوية.
+    sara|السارة|ز|@nasr+عباس أبو الريش||زوجة نصرالدين ووالدة مبارك، وتزوجت بعده عباس أبو الريش.
+      |إبراهيم|ذ|لطيفة|2
+      |مزمل|ذ|زهراء|2
+      |أبو الفرائح|ذ|السيدة|2
+      |السني|ذ|زهراء|2
+      |عمر|ذ|رقية|2
+      |التومة|أ|أحمد حسن الفيو|2
+      |محمد|ذ|نعيمة|2
+    mubarak|مبارك|ذ|بتول أحمد أبوزيد|1|والد علوية.
+      |فاطمة|أ|محمد عبدالله
+        |خالد|ذ|هبة النقري
+        |صادق|ذ|وفاء حسن
+        |سميرة|أ|محمد البشير
+        |محاسن|أ|إبراهيم مبشر
+        |بتول|أ|الهادي صديق
+        |أمل|أ|الوليد عمر
+      nimat|نعمات|أ|@ahmadz
+        |عادل|ذ|سهام
+        |عفاف|أ|أحمد عيسى
+        |ناصر|ذ
+        |عثمان|ذ|آيات
+      alawiya|علوية|أ|@abuzaid||بزواجها من أبوزيد التقت العائلتان.
+      |صفية|أ
+      |جمال|ذ|سلمى المرضي
+        |هاني|ذ|ريم
+        |محمد|ذ
+        |معتز|ذ
+        |نزار|ذ
+        |حسام|ذ
+        |مها|أ
+        |حاتم|ذ
+      |نصرالدين|ذ|سلمى السني
+        |هالة|أ|أسامة أبو الريش
+        |هويدا|أ
+        |هبة|أ|ياسر سري
+        |سني|ذ
+        |سامر|ذ
+      |أحمد|ذ|تقوى حنفي
+      ali|علي|ذ|@asma
+    |السارة|أ||2
+    |عيشة|أ||2
+    bw|بنت وهب|أ|@habib|2
+      |نصرالدين|ذ
+      faisal|فيصل|ذ|@ibtisam
+      |نعمات|أ|مرتضى حمزة
+      |نجاة|أ|الأمين كردي
+      |حياة|أ|تاج الدين
+    |خليل|ذ|حنفية|2
+      ibtisam|ابتسام|أ|@faisal+@mamoun
+      |عفاف|أ
+    |زينب|أ|محمد الأمين|2
+      |صلاح|ذ|مناضل
+      |عمر|ذ|فريدة
+      mamoun|مأمون|ذ|السارة+@ibtisam
+      asma|أسماء|أ|@ali
+      |عواطف|أ|إسحق إسماعيل
+      |مواهب|أ|الأمين
+      |أبوبكر|ذ|أم سمر شديد
+      ahmadz|أحمد|ذ|@nimat
+    |بتول|أ|عبدالقادر كردي|2
+      |عايدة|أ
+  |أبو القاسم|ذ
+    habib|حبيب|ذ|@bw
+  |عثمان|ذ|أم جمعة
+    |فتحية|أ
+    |منى|أ
+  |بتول|أ||0|أخت غير شقيقة لإخوتها.
+`;
+const COLORS=['#ffc9b8','#a9e5dc','#ffe9b0','#d9c8f5','#a8d5f7','#f9b4cd','#c8e8ad','#f2d3b0'];
+
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
+const s=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p?.append(e);return e};
+const h=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k==='on'?e.onclick=a.on:e.setAttribute(k,a[k]);e.append(...c);return e};
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const P=[],st=[],key={};
+for(const l of DATA.split('\n')){
+  if(!l.trim())continue;
+  const d=l.search(/\S/)/2,[id,name,sex,mate,n,note,ask]=l.trim().split('|').map(x=>x.trim());
+  const p={id:P.length,key:id,name,f:sex!=='ذ',wife:sex==='ز',mates:mate?mate.split('+'):[],n:n===''||n==null?1:+n,note,ask,d,up:d?st[d-1]:null,kids:[]};
+  p.up?.kids.push(p);st[d]=p;P.push(p);if(id)key[id]=p;
+}
+P.forEach(p=>p.mates=p.mates.map(m=>m[0]==='@'?key[m.slice(1)]:m));
+const node=x=>x&&typeof x==='object',nm=x=>node(x)?x.name:x;
+P.forEach(p=>{const a=p.wife?null:p.up,b=a&&p.n?a.mates[p.n-1]:null;p.fa=a?(a.f?b:a):null;p.mo=a?(a.f?a:b):null;p.par=[p.fa,p.mo].filter(node)});
+const born=p=>P.filter(k=>k.par.includes(p)),roots=P.filter(p=>!p.up);
+const hubs=[key.musa,key.nasr];let ci=0;
+const paint=(p,c)=>{p.c=c;p.kids.forEach(k=>paint(k,hubs.includes(p)?COLORS[ci++%COLORS.length]:c))};
+roots.forEach(r=>{r.c='#fff6e2';r.kids.forEach(k=>paint(k,COLORS[ci++%COLORS.length]))});
+hubs.forEach(p=>p.c='#fff6e2');
+key.naima.c='#ffb9cb';
+P.forEach(p=>p.z=p.d?([key.abuzaid,key.alawiya,key.naima,...hubs].includes(p)?1:Math.max(p.d>1?2:1,Math.min(3,p.d-(p.kids.length?1:0)))):0);
+const g=(p,m,f)=>p.f?f:m;
+const nasab=p=>{let t=p.name,n=p;while(n.fa){t+=' '+nm(n.fa);if(!node(n.fa))break;n=n.fa}return t};
+const line=p=>{const r=[];for(;p;p=node(p.fa)?p.fa:null)r.push(p);return r};
+/* كل الأسلاف من جهة الأب والأم، بأقصر طريق */
+const anc=p=>{const M=new Map([[p,[p]]]);for(const[x,w]of M)x.par.forEach(q=>M.has(q)||M.set(q,[...w,q]));return M};
+const meet=(a,b)=>{const A=anc(a),B=anc(b);let r=null;for(const[m,x]of A)if(B.has(m)){const y=B.get(m);if(!r||x.length+y.length<r.x.length+r.y.length)r={m,x,y}}return r};
+/* صلة b بالنسبة إلى a عبر جد مشترك: A و B طريقان إلى الجد */
+const R=(A,B)=>{
+  const x=A.length-1,y=B.length-1,b=B[0],son=g(b,'ابن','بنت'),par=x?g(A[1],'والد','والدة'):'';
+  if(!x)return y===1?son:y===2?g(b,'حفيد','حفيدة'):son+' '+R(A,B.slice(1));
+  if(!y)return x===1?g(b,'والد','والدة'):x===2?g(b,'جد','جدة'):R(A.slice(1),B)+' '+par;
+  if(y===1)return x===1?g(b,'أخو','أخت'):x===2?(A[1].f?g(b,'خال','خالة'):g(b,'عم','عمة')):R(A.slice(1),B)+' '+par;
+  return son+' '+R(A,B.slice(1));
+};
+const near=p=>[...p.par,...born(p),...p.mates.filter(node)];
+const walk=(a,b)=>{const M=new Map([[a,[a]]]);for(const[x,w]of M){if(x===b)return w;near(x).forEach(q=>M.has(q)||M.set(q,[...w,q]))}return[a,b]};
+const tidy=t=>t.replace(/ أخو/g,' أخي');
+const kinOf=(a,b)=>{
+  const r=meet(a,b);let t='',h='';
+  if(r){t=tidy(R(r.x,r.y));if(r.x.length===2&&r.y.length===2&&a.fa&&a.mo&&b.fa&&b.mo&&(a.fa!==b.fa||a.mo!==b.mo))h=a.fa===b.fa?' (من الأب)':' (من الأم)'}
+  if(a.mates.includes(b))return{t:g(b,'زوج','زوجة'),also:t,p:[a,b]};
+  if(r)return{t,h,p:[...r.x,...r.y.slice(0,-1).reverse()],m:r.m};
+  let best=null;const best2=(t,p)=>{if(!best||p.length<best.p.length)best={t:tidy(t),p}};
+  b.mates.filter(node).forEach(s=>{const q=meet(a,s);if(q)best2(g(b,'زوج ','زوجة ')+R(q.x,q.y),[...q.x,...q.y.slice(0,-1).reverse(),b])});
+  a.mates.filter(node).forEach(s=>{const q=meet(s,b);if(q)best2(R(q.x,q.y)+g(s,' زوج',' زوجة'),[a,...q.x,...q.y.slice(0,-1).reverse()])});
+  return best||{t:'',p:walk(a,b)};
+};
+
+/* مواقع النجوم: عائلتان متقابلتان، وأبوزيد وعلوية وجهاً لوجه */
+const leaves=p=>p.w=p.kids.length?Math.max(1,p.kids.reduce((t,k)=>t+leaves(k),0)+.3):1;
+roots.forEach(leaves);
+const place=(p,a0,a1,i=0,out=0)=>{
+  if(p.up===key.abuzaid)out=i%2?-45:95;
+  const a=(a0+a1)/2,r=[0,190,350,530][p.d]??530+(p.d-3)*150;
+  p.a=a;p.R=p.d?r+(p.kids.length?0:i%2?34:-26)+(rnd()-.5)*22+out:0;
+  let at=a0;const sum=p.kids.reduce((t,k)=>t+k.w,0);
+  p.kids.forEach((k,j)=>{const w=(a1-a0)*k.w/sum;place(k,at,at+w,j,out);at+=w});
+};
+roots.forEach(r=>place(r,0,Math.PI*2));
+const arrange=tall=>{
+  const dir=tall?Math.PI/2:Math.PI;
+  roots.forEach((r,i)=>{
+    const face=[key.abuzaid,key.alawiya][i],turn=dir+(i?Math.PI:0)-face.a,s=(i?.5:-.5)*1560;
+    const go=p=>{p.ux=Math.cos(p.a+turn)*p.R+Math.cos(dir)*s;p.uy=Math.sin(p.a+turn)*p.R+Math.sin(dir)*s;p.kids.forEach(go)};go(r);
+  });
+};
+
+/* رسم */
+const star=(r,q=.2)=>{let d='';for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,R=i%2?r*q:r;d+=(i?'L':'M')+(Math.cos(a)*R).toFixed(1)+' '+(Math.sin(a)*R).toFixed(1)}return d+'Z'};
+const defs=s('defs',{},$('sky'));
+[...new Set(P.map(p=>p.c))].forEach((c,i)=>{const G=s('radialGradient',{id:'g'+i},defs);s('stop',{offset:0,'stop-color':c,'stop-opacity':.6},G);s('stop',{offset:1,'stop-color':c,'stop-opacity':0},G);P.filter(p=>p.c===c).forEach(p=>p.g='g'+i)});
+P.forEach((p,i)=>{
+  if(p.up&&!p.wife)p.l=s('line',{stroke:p.c,'stroke-linecap':'round'},$('lines'));
+  const e=p.e=s('g',{tabindex:0,role:'button','aria-label':nasab(p)},$('stars')),r=[13,8.5,5,3.6][p.z];
+  p.r=r;
+  const glow=s('circle',{r:r*3.4,fill:`url(#${p.g})`},e);
+  if(i%3===0){glow.setAttribute('class','tw');glow.style.animationDelay=-i*.37+'s'}
+  p.ring=s('circle',{r:r+9,fill:'none',stroke:'none','stroke-width':2,class:'ring'},e);
+  if(p.z<2)s('path',{d:star(r*2.1,.17),fill:p.c},e);
+  s('circle',{r:p.z<2?r*.62:r,fill:p.z<2?'#fff':p.c},e);
+  if(p.mates.length)s('circle',{cx:r+6,cy:-r-3,r:Math.max(2,r*.34),fill:'#fff'},e);
+  p.fs=[27,22,16,14][p.z];
+  p.t=s('text',{y:r+p.fs+(p.z<2?8:4),'font-size':p.fs},e);p.t.textContent=p.name;
+  p.t.style.fontFamily=p.z<2?'"Aref Ruqaa",serif':'"Readex Pro",Tahoma,sans-serif';
+  if(p.z<2)p.t.style.fontWeight=700;
+  p.sub=(p===key.naima?['أمنا كلنا']:p.up===key.abuzaid?p.mates.map(nm):[]).map(x=>{
+    const q=s('text',{'font-size':13,class:p===key.naima?'mum':'wed'},e);q.textContent=x;return q});
+  if(p===key.naima){
+    const y=s('g',{class:'rays'});e.insertBefore(y,e.firstChild);
+    s('circle',{r:58,fill:`url(#${p.g})`},y);
+    for(let j=0;j<16;j++)s('path',{d:`M-1.6 -21L0 ${j%2?-34:-46}L1.6 -21Z`,fill:p.c,opacity:.85,transform:`rotate(${j*22.5})`},y);
+  }
+  e.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();tap(p)}};
+});
+
+const WED=[];P.forEach(p=>p.mates.filter(node).forEach(m=>p.id<m.id&&WED.push({a:p,b:m,l:s('line',{stroke:'#ffe3a3','stroke-dasharray':'2 7','stroke-linecap':'round','stroke-width':2},$('lines'))})));
+const HL=s('g',{},$('lines'));
+let W=1,H=1,V={x:0,y:0,k:1},sel=null,kin=null,raf=0;
+/* أبناء وبنات إخوة نعيمة وأحفادهم */
+const loved=()=>{const o=[];const go=p=>p.kids.forEach(k=>{o.push(k);go(k)});key.abuzaid.kids.forEach(k=>k===key.naima||go(k));return o};
+const pairs=()=>{
+  if(kin){if(!kin.a||!kin.b)return[];const w=kinOf(kin.a,kin.b).p;return w.slice(1).map((x,i)=>[w[i],x])}
+  if(!sel)return[];if(sel===key.naima)return loved().map(x=>[sel,x]);const L=line(sel);
+  return[...L.slice(1).map((x,i)=>[L[i],x]),...near(sel).map(x=>[sel,x])];
+};
+let mark=[];const relight=()=>{HL.replaceChildren();mark=pairs().map(([a,b])=>({a,b,l:s('line',{stroke:sel===key.naima?key.naima.c:a.mates.includes(b)?'#ffe3a3':'#fff6e2','stroke-width':sel===key.naima?1.4:2.6,'stroke-linecap':'round',...(a.mates.includes(b)?{'stroke-dasharray':'2 7'}:{})},HL)}))};
+const seg=(l,a,b)=>{for(const[k,v]of[['x1',a.sx],['y1',a.sy],['x2',b.sx],['y2',b.sy]])l.setAttribute(k,v.toFixed(1))};
+const draw=()=>{
+  const on=mark.length?new Set(mark.flatMap(m=>[m.a,m.b])):null,picked=kin?[kin.a,kin.b]:[sel],boxes=[];
+  P.forEach(p=>{p.sx=W/2+(p.ux-V.x)*V.k;p.sy=H/2+(p.uy-V.y)*V.k;p.m=Math.min(1.5,Math.max(p.z<2?.7:.5,.42+V.k*.6));p.tm=Math.max(p.z<2?.8:.86,p.m)});
+  P.forEach(p=>{
+    p.e.setAttribute('transform',`translate(${p.sx.toFixed(1)} ${p.sy.toFixed(1)}) scale(${p.m.toFixed(3)})`);
+    p.e.setAttribute('class',on&&!on.has(p)?'off':'');
+    p.ring.setAttribute('stroke',picked.includes(p)?'#f0977f':'none');
+    if(p.l){seg(p.l,p.up,p);p.l.setAttribute('stroke-width',1.1);p.l.setAttribute('opacity',on?.12:.6)}
+  });
+  WED.forEach(w=>{seg(w.l,w.a,w.b);w.l.setAttribute('opacity',on?.15:.8)});mark.forEach(m=>seg(m.l,m.a,m.b));
+  /* إخفاء الأسماء المتزاحمة، والأقرب للجذر أولى */
+  const rank=p=>(picked.includes(p)?-20:0)+(on?.has(p)?-10:0)+(p===key.naima?-5:p.up===key.abuzaid?1.5:p.z);
+  [...P].sort((a,b)=>rank(a)-rank(b)).forEach(p=>{
+    if(p.sx<-60||p.sx>W+60||p.sy<-60||p.sy>H+60)return;
+    const w=(p.name.length*p.fs*.54+6)*p.tm/2,y=p.sy+p.r*p.m+3,b=[p.sx-w,y,p.sx+w,y+p.fs*1.3*p.tm];
+    p.t.setAttribute('transform',`scale(${(p.tm/p.m).toFixed(3)})`);p.t.setAttribute('y',((p.r*p.m+3)/p.tm+p.fs).toFixed(1));
+    const hit=boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])||P.some(o=>o!==p&&o.z<2&&o.sx>b[0]-6&&o.sx<b[2]+6&&o.sy>b[1]-6&&o.sy<b[3]+4);
+    const show=(!hit&&!(sel===key.abuzaid&&!on.has(p)))||picked.includes(p);p.t.style.display=show?'':'none';if(show)boxes.push(b);
+    let y2=b[3];p.sub.forEach(q=>{
+      const hw=q.textContent.length*3.5+3,c=[p.sx-hw,y2,p.sx+hw,y2+17];
+      const ok=show&&!boxes.some(o=>o!==b&&c[0]<o[2]&&c[2]>o[0]&&c[1]<o[3]-1&&c[3]>o[1])||picked.includes(p);
+      q.style.display=ok?'':'none';if(!ok)return;boxes.push(c);y2+=17;
+      q.setAttribute('transform',`scale(${(1/p.m).toFixed(3)})`);q.setAttribute('y',(y2-p.sy-3).toFixed(1));
+    });
+  });
+};
+const fly=(t,ms=650)=>{
+  cancelAnimationFrame(raf);if(calm||!ms){V=t;return draw()}
+  const f={...V},t0=performance.now();
+  const step=n=>{const u=Math.min(1,(n-t0)/ms),e=1-(1-u)**3;V={x:f.x+(t.x-f.x)*e,y:f.y+(t.y-f.y)*e,k:f.k*(t.k/f.k)**e};draw();if(u<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+};
+/* المساحة الخالية من العنوان والبطاقة */
+const free=()=>{const c=$('card'),wide=W>=900,top=document.querySelector('header').getBoundingClientRect().bottom;
+  const open=!c.hidden;return{l:20,r:W-(open&&wide?420:20),t:top,b:H-(open&&!wide?c.offsetHeight+34:84)}};
+const fit=(list,max=1.7,ms)=>{
+  const F=free(),X=list.map(p=>p.ux),Y=list.map(p=>p.uy),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+  const k=Math.max(.1,Math.min(max,(F.r-F.l-50)/(x1-x0||1),(F.b-F.t-60)/(y1-y0||1)));
+  fly({k,x:(x0+x1)/2-((F.l+F.r)/2-W/2)/k,y:(y0+y1)/2-((F.t+F.b)/2-6-H/2)/k},ms);
+};
+const zoom=(f,cx=W/2,cy=H/2,ms=0)=>{const k=Math.max(.1,Math.min(4,V.k*f)),x=V.x+(cx-W/2)*(1/V.k-1/k),y=V.y+(cy-H/2)*(1/V.k-1/k);fly({x,y,k},ms)};
+
+/* البطاقة */
+const chip=x=>node(x)?h('button',{on:()=>pick(x)},x.name):h('span',{class:'s'},x);
+const row=(t,l)=>[h('h3',{},t),h('div',{class:'chips'},...l.map(chip))];
+const shut=()=>{sel=kin=null;$('card').hidden=true;$('bar').hidden=false;relight();draw()};
+const card=(...c)=>{$('card').replaceChildren(h('button',{class:'x','aria-label':'إغلاق',on:shut},'×'),...c);$('card').hidden=false;$('card').scrollTop=0;$('bar').hidden=innerWidth<900};
+const pick=p=>{
+  sel=p;kin=null;relight();const c=[h('h2',{},p.name)],K=born(p);
+  if(p.fa)c.push(h('p',{class:'n'},nasab(p)));
+  if(p.note)c.push(h('p',{},p.note));
+  if(p.fa||p.mo)c.push(...row('الوالدان',[p.fa,p.mo].filter(Boolean)));
+  if(p.mates.length)c.push(...row(p.mates.length>1?g(p,'الزوجات','الأزواج'):g(p,'الزوجة','الزوج'),p.mates));
+  const other=k=>p.f?k.fa:k.mo,sets=[...new Set(K.map(other))];
+  sets.forEach(o=>c.push(...row('الأبناء والبنات'+(o&&p.mates.length>1?' من '+nm(o):''),K.filter(k=>other(k)===o))));
+  if(p===key.naima)c.splice(1,0,h('p',{class:'mum'},'أمنا كلنا')),c.push(...row('أبناؤها وبناتها',loved()));
+  if(p.ask)c.push(h('p',{class:'q'},'للتأكيد: '+p.ask));
+  c.push(h('div',{class:'chips end'},h('button',{class:'go',on:()=>ask(p)},g(p,'صلته','صلتها')+' بشخص آخر')));
+  card(...c);fit(p===key.naima?[p,...loved()]:[p,...(p.up?[p.up]:[]),...p.kids]);
+};
+/* أبناء أبوزيد مع أزواجهم وزوجاتهم */
+const fam=()=>{
+  sel=key.abuzaid;kin=null;relight();
+  card(h('h2',{},'أبناء أبوزيد وعلوية'),...key.abuzaid.kids.map(k=>h('div',{class:'pair'},chip(k),h('div',{},...(k===key.naima?[h('span',{class:'mum'},'أمنا كلنا')]:k.mates.map(m=>h('span',{},(k.f?'زوجها ':'زوجته ')+nm(m))))))));
+  fit([key.abuzaid,...key.abuzaid.kids]);
+};
+const ask=(a=null,b=null)=>{
+  kin={a,b};sel=null;relight();
+  if(a&&b){
+    const x=kinOf(a,b),y=kinOf(b,a),say=(a,b,k)=>`${b.name} ${g(b,'هو','هي')} ${k.t} ${a.name}${k.h||''}`;
+    card(h('h2',{},'صلة القرابة'),
+      ...(x.t?[h('p',{class:'big'},say(a,b,x)),h('p',{class:'n'},say(b,a,y))]:[h('p',{class:'big'},`${a.name} و${b.name} بينهما مصاهرة`)]),
+      ...(x.also?[h('p',{},`وقبل الزواج: ${b.name} ${g(b,'هو','هي')} ${x.also} ${a.name}`)]:[]),
+      ...(x.m&&x.m!==a&&x.m!==b?[h('p',{class:'n'},'يلتقيان عند: '+nasab(x.m))]:[]),
+      h('p',{class:'n'},'الطريق: '+x.p.map(p=>p.name).join(' ← ')),
+      h('h3',{},'اضغط نجمة أخرى لتغيير الشخص الثاني'),h('div',{class:'chips'},h('button',{on:()=>ask()},'مقارنة جديدة')));
+    fit(x.p);
+  }else{
+    card(h('h2',{},'صلة القرابة'),h('p',{},a?`اختر الشخص الثاني لمعرفة صلته بـ${a.name}.`:'اختر الشخص الأول من السماء أو من البحث.'));
+    fit(P,1);
+  }
+};
+const tap=p=>{if(!kin)return pick(p);if(!kin.a)return ask(p);if(p!==kin.a)ask(kin.a,p)};
+
+/* اللمس والسحب والتكبير */
+const S=$('sky'),pt=new Map();let moved=0;
+S.onpointerdown=e=>{cancelAnimationFrame(raf);S.setPointerCapture(e.pointerId);if(!pt.size)moved=0;pt.set(e.pointerId,[e.clientX,e.clientY]);$('hits').hidden=true;$('q').blur()};
+S.onpointermove=e=>{
+  const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+  if(pt.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);V.x-=(n[0]-o[0])/V.k;V.y-=(n[1]-o[1])/V.k;pt.set(e.pointerId,n);draw()}
+  else{moved=99;const q=[...pt].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(o[0]-q[0],o[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);
+    V.x-=(n[0]-o[0])/2/V.k;V.y-=(n[1]-o[1])/2/V.k;pt.set(e.pointerId,n);zoom(d1/(d0||1),(n[0]+q[0])/2,(n[1]+q[1])/2)}
+};
+S.onpointerup=e=>{
+  const had=pt.delete(e.pointerId);if(!had||moved>9||pt.size)return;
+  let best=null,bd=32;P.forEach(p=>{const d=Math.min(Math.hypot(p.sx-e.clientX,p.sy-e.clientY),p.t.style.display?99:Math.hypot(p.sx-e.clientX,p.sy+(p.r+p.fs)*p.m-e.clientY));if(d<bd){bd=d;best=p}});
+  if(best)tap(best);else if(!kin&&sel)shut();
+};
+S.onpointercancel=e=>pt.delete(e.pointerId);
+S.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('hits').hidden=true;shut()}});
+$('zin').onclick=()=>zoom(1.5,W/2,H/2,300);$('zout').onclick=()=>zoom(1/1.5,W/2,H/2,300);
+$('all').onclick=()=>{shut();fit(P,1.2)};$('kin').onclick=()=>ask();
+$('naima').onclick=()=>pick(key.naima);$('kids').onclick=fam;
+
+/* البحث */
+const norm=t=>t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+const search=()=>{
+  const q=norm($('q').value);if(!q)return $('hits').hidden=true;
+  const r=P.filter(p=>norm(p.name).includes(q)||norm(nasab(p)).startsWith(q)||p.mates.some(m=>!node(m)&&norm(m).includes(q))).slice(0,30);
+  $('hits').replaceChildren(...(r.length?r.map(p=>h('button',{on:()=>{$('hits').hidden=true;$('q').value='';tap(p)}},p.name,h('small',{},nasab(p)+(p.mates.length?'، '+g(p,'زوجته ','زوجها ')+p.mates.map(nm).join(' و'):'')))):[h('p',{},'لا يوجد شخص بهذا الاسم')]));
+  $('hits').hidden=false;
+};
+$('q').oninput=search;$('q').onfocus=search;
+$('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click()};
+
+/* نجوم الخلفية ودرب التبانة */
+const back=()=>{
+  seed=77;let o='';const n=Math.min(420,W*H/2400);
+  for(let i=0;i<n;i++){const band=i%2,x=rnd()*W,y=band?H*(.72-.6*x/W)+(rnd()+rnd()-1)*H*.17:rnd()*H*.8;
+    o+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.4+rnd()*.8).toFixed(1)}" fill="#e9f4f2" opacity="${(.18+rnd()*.4).toFixed(2)}"/>`}
+  $('scene').innerHTML=o;
+};
+const size=()=>{
+  const w=innerWidth,hh=innerHeight;if(w===W&&hh===H)return;
+  const first=W===1,wide=w!==W;W=w;H=hh;
+  if(wide||first)back();arrange(W<H*1.05);
+  if(document.activeElement!==$('q')||wide)sel||kin?draw():fit(P,1.2,first?0:300);
+};
+$('title').textContent='سماء أبوزيد وعلوية';
+$('count').textContent=`${P.length} نجمة من عائلتين، والذهبي أزواج وزوجات`;
+size();addEventListener('resize',size);
+
+/* حفظ الحالة عند تحديث النسخة */
+const hot=self.claude?.hot;
+hot?.snapshot?.(()=>({q:$('q').value,s:sel?.id,a:kin?.a?.id,b:kin?.b?.id,k:!!kin}));
+hot?.ready?.(d=>{if(!d)return;if(d.q)$('q').value=d.q;if(d.k)ask(P[d.a]||null,P[d.b]||null);else if(P[d.s])pick(P[d.s])});
+}
+</script>
+</body>
+</html>
