@@ -40,7 +40,6 @@ h1{font:700 34px/1.25 "Aref Ruqaa",serif;margin:0}
 header p{margin:0;font-size:13px;color:var(--dim)}
 nav{display:flex;gap:8px}
 nav button{font-size:14px;padding:0 14px}
-#naima{border-color:#ffb9cb;color:#ffd6e0}
 #sky .wed{fill:#ffe3a3}
 #sky .mum{fill:#ffc9d7}
 #find{position:relative;width:min(100%,320px)}
@@ -64,7 +63,7 @@ nav button{font-size:14px;padding:0 14px}
 <header>
 <div><h1 id="title"></h1><p id="count"></p></div>
 <div id="find"><input id="q" type="search" autocomplete="off" placeholder="ابحث عن اسم" aria-label="ابحث عن اسم"><div id="hits" hidden></div></div>
-<nav><button id="naima">نعيمة، أمنا كلنا</button><button id="kids">أبناء أبوزيد وعلوية</button></nav>
+<nav><button id="kids">أبناء أبوزيد وعلوية</button></nav>
 </header>
 
 <style>
@@ -482,7 +481,7 @@ S.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015)
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('hits').hidden=true;shut()}});
 $('zin').onclick=()=>zoom(1.5,W/2,H/2,300);$('zout').onclick=()=>zoom(1/1.5,W/2,H/2,300);
 $('all').onclick=()=>{shut();fit(P,1.2)};$('kin').onclick=()=>ask();
-$('naima').onclick=()=>pick(key.naima);$('kids').onclick=fam;
+$('kids').onclick=fam;
 
 /* البحث */
 const norm=t=>t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
