@@ -291,7 +291,7 @@ for(const l of DATA.split('\n')){
   p.up?.kids.push(p);st[d]=p;P.push(p);if(id)key[id]=p;
 }
 /* صور: الرمز = اسم الملف في مجلد photos */
-const PHOTOS={alawiya:'photos/alawiya.jpg'};
+const PHOTOS={alawiya:'photos/alawiya.jpg',abuzaid:'photos/abuzaid.jpg'};
 P.forEach(p=>p.photo=PHOTOS[p.key]);
 P.forEach(p=>p.mates=p.mates.map(m=>m[0]==='@'?key[m.slice(1)]:m));
 const node=x=>x&&typeof x==='object',nm=x=>node(x)?x.name:x;
